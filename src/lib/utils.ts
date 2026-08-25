@@ -69,6 +69,11 @@ export function calculateReadingTime(content: string): number {
 }
 
 export function absoluteUrl(path: string): string {
-  const url = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const url =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+    (process.env.NODE_ENV === 'production'
+      ? 'https://partner.brcstar.in'
+      : 'http://localhost:3000')
   return `${url}${path}`
 }

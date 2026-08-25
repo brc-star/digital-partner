@@ -17,7 +17,13 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+      (process.env.NODE_ENV === "production"
+        ? "https://partner.brcstar.in"
+        : "http://localhost:3000")
+  ),
   title: {
     default: "BRC STAR \u2013 Digital Partner | Enterprise Web & App Development",
     template: "%s | BRC STAR Digital Partner",

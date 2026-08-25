@@ -30,7 +30,7 @@
     "lucide-react": "^0.500",
     "motion": "^13",
     "next": "16.3.2",
-    "next-auth": "5.0.0-beta.25",
+    "next-auth": "5.0.0-beta.32",
     "pg": "^8.23.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",

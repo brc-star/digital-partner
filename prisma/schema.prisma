@@ -1,0 +1,326 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+  TEAM_MEMBER
+}
+
+enum ProjectStatus {
+  ENQUIRY
+  SCOPING
+  QUOTED
+  IN_PROGRESS
+  QA
+  DELIVERED
+  SUPPORT
+}
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum BlogCategory {
+  WEB_DEV
+  APP_DEV
+  ENTERPRISE
+  CASE_STUDY
+  INDUSTRY
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EnquiryType {
+  NEW_PROJECT
+  PARTNERSHIP
+  CAREER
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  RESPONDED
+  CLOSED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String?   @unique
+  emailVerified  DateTime?
+  hashedPassword String?
+  image          String?
+  phone          String?
+  company        String?
+  role           Role      @default(CLIENT)
+
+  accounts         Account[]
+  sessions         Session[]
+  projects         Project[]       @relation("ClientProjects")
+  assignedProjects ProjectTeam[]
+  notifications    Notification[]
+  sentMessages     Message[]
+  blogPosts        BlogPost[]      @relation("AuthorPosts")
+  deliverables     Deliverable[]   @relation("UploadedDeliverables")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id                   String        @id @default(cuid())
+  title                String
+  slug                 String        @unique
+  description          String        @db.Text
+  industry             String?
+  techStack            String[]
+  scopeDescription     String?       @db.Text
+  status               ProjectStatus @default(ENQUIRY)
+  startDate            DateTime?
+  estimatedEndDate     DateTime?
+  actualEndDate        DateTime?
+  isPortfolioVisible   Boolean       @default(false)
+  portfolioDescription String?       @db.Text
+  portfolioImages      String[]
+
+  clientId String
+  client   User   @relation("ClientProjects", fields: [clientId], references: [id])
+
+  teamMembers  ProjectTeam[]
+  quotations   Quotation[]
+  deliverables Deliverable[]
+  messages     Message[]
+  milestones   Milestone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([clientId])
+  @@index([status])
+}
+
+model ProjectTeam {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  role      String?
+  joinedAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+}
+
+model Quotation {
+  id         String          @id @default(cuid())
+  projectId  String
+  subtotal   Decimal
+  taxRate    Decimal         @default(18)
+  taxAmount  Decimal
+  total      Decimal
+  status     QuotationStatus @default(DRAFT)
+  validUntil DateTime
+  notes      String?         @db.Text
+  currency   String          @default("INR")
+
+  project Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items   QuotationItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuotationItem {
+  id          String   @id @default(cuid())
+  quotationId String
+  description String
+  hours       Decimal?
+  rate        Decimal?
+  amount      Decimal
+  sortOrder   Int      @default(0)
+
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+}
+
+model Deliverable {
+  id          String  @id @default(cuid())
+  projectId   String
+  title       String
+  description String? @db.Text
+  fileUrl     String
+  fileSize    Int?
+  fileType    String?
+  version     Int     @default(1)
+
+  uploadedById String
+  uploadedBy   User   @relation("UploadedDeliverables", fields: [uploadedById], references: [id])
+  project      Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model BlogPost {
+  id              String       @id @default(cuid())
+  title           String
+  slug            String       @unique
+  excerpt         String       @db.Text
+  content         String       @db.Text
+  featuredImage   String?
+  category        BlogCategory
+  tags            String[]
+  status          PostStatus   @default(DRAFT)
+  publishedAt     DateTime?
+  metaTitle       String?
+  metaDescription String?      @db.Text
+
+  authorId String
+  author   User   @relation("AuthorPosts", fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+}
+
+model ContactEnquiry {
+  id              String        @id @default(cuid())
+  name            String
+  email           String
+  phone           String?
+  company         String?
+  type            EnquiryType   @default(GENERAL)
+  message         String        @db.Text
+  budget          String?
+  serviceInterest String?
+  status          EnquiryStatus @default(NEW)
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
+
+model Notification {
+  id      String  @id @default(cuid())
+  userId  String
+  title   String
+  message String
+  type    String
+  link    String?
+  isRead  Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id            String  @id @default(cuid())
+  projectId     String
+  senderId      String
+  content       String  @db.Text
+  attachmentUrl String?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sender  User    @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Service {
+  id               String  @id @default(cuid())
+  title            String
+  slug             String  @unique
+  shortDescription String  @db.Text
+  longDescription  String  @db.Text
+  icon             String?
+  features         String[]
+  isActive         Boolean @default(true)
+  sortOrder        Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  title       String
+  description String?         @db.Text
+  dueDate     DateTime?
+  completedAt DateTime?
+  status      MilestoneStatus @default(PENDING)
+  sortOrder   Int             @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}

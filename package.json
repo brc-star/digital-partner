@@ -1,0 +1,56 @@
+{
+  "name": "digital-partner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BRC STAR — Website/App Development, Digital Partner and Digital Solution",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7",
+    "bcryptjs": "^2.4.3",
+    "clsx": "^2.1",
+    "date-fns": "^4",
+    "dotenv": "^17.4.2",
+    "lucide-react": "^0.500",
+    "motion": "^13",
+    "next": "16.3.2",
+    "next-auth": "5.0.0-beta.25",
+    "pg": "^8.23.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "resend": "^4",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3",
+    "zod": "^3.24"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.2",
+    "prisma": "^7",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

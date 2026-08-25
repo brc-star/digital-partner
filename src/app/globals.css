@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+/* BRC STAR Design Tokens */
+@theme {
+  /* Primary — Deep Blue Scale */
+  --color-brand-900: #0A1628;
+  --color-brand-800: #0F2340;
+  --color-brand-700: #162D50;
+  --color-brand-600: #1E3A5F;
+  --color-brand-500: #2B4F7A;
+  --color-brand-400: #3D6B99;
+  --color-brand-300: #5A8AB8;
+  --color-brand-200: #8BB3D6;
+  --color-brand-100: #C5D9EC;
+  --color-brand-50: #EBF2F8;
+
+  /* Accent — Gold Scale */
+  --color-accent-600: #A6842A;
+  --color-accent-500: #C9A54E;
+  --color-accent-400: #D4B76E;
+  --color-accent-300: #E0CA90;
+  --color-accent-200: #ECDDB4;
+  --color-accent-100: #F6EED8;
+  --color-accent-50: #FBF7ED;
+
+  /* Semantic Colors */
+  --color-success: #16A34A;
+  --color-warning: #F59E0B;
+  --color-error: #DC2626;
+  --color-info: #2563EB;
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Playfair Display', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Base Styles */
+@layer base {
+  :root {
+    --background: #FFFFFF;
+    --foreground: #0A1628;
+    --muted: #F8FAFB;
+    --muted-foreground: #64748B;
+    --card: #FFFFFF;
+    --card-foreground: #0A1628;
+    --border: #E2E8F0;
+    --input: #E2E8F0;
+    --ring: #C9A54E;
+  }
+
+  .dark {
+    --background: #0A1628;
+    --foreground: #F0F4F8;
+    --muted: #111D30;
+    --muted-foreground: #8896A6;
+    --card: #111D30;
+    --card-foreground: #F0F4F8;
+    --border: #1E3A5F;
+    --input: #1E3A5F;
+    --ring: #C9A54E;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Utility Classes */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, var(--color-brand-400) 0%, var(--color-accent-500) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-padding {
+      padding-top: 7rem;
+      padding-bottom: 7rem;
+    }
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-brand-300);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-400);
+}
+
+/* Focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

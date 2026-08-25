@@ -5,7 +5,7 @@
   "description": "BRC STAR — Website/App Development, Digital Partner and Digital Solution",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
